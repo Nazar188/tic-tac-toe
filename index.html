@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Хрестики-Нолики</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f5f5f5;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      gap: 5px;
+      justify-content: center;
+      margin: 20px auto;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      font-size: 40px;
+      background: white;
+      border: 2px solid #333;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cell:hover {
+      background: #ddd;
+    }
+
+    #score {
+      margin-top: 20px;
+      font-size: 20px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Хрестики-Нолики</h1>
+
+<div id="board"></div>
+
+<div id="status"></div>
+
+<button onclick="restart()">Нова гра</button>
+
+<div id="score">
+  🏆 Перемоги: <span id="wins">0</span>
+</div>
+
+<script>
+  const boardElement = document.getElementById("board");
+  const statusText = document.getElementById("status");
+  const winsText = document.getElementById("wins");
+
+  let board = ["", "", "", "", "", "", "", "", ""];
+  let player = "X";
+  let computer = "O";
+  let gameActive = true;
+
+  let wins = localStorage.getItem("wins") || 0;
+  winsText.textContent = wins;
+
+  function createBoard() {
+    boardElement.innerHTML = "";
+    board.forEach((cell, index) => {
+      const div = document.createElement("div");
+      div.classList.add("cell");
+      div.textContent = cell;
+      div.addEventListener("click", () => playerMove(index));
+      boardElement.appendChild(div);
+    });
+  }
+
+  function playerMove(index) {
+    if (board[index] !== "" || !gameActive) return;
+
+    board[index] = player;
+    createBoard();
+
+    if (checkWin(player)) {
+      statusText.textContent = "Ти виграв!";
+      wins++;
+      localStorage.setItem("wins", wins);
+      winsText.textContent = wins;
+      gameActive = false;
+      return;
+    }
+
+    if (board.every(cell => cell !== "")) {
+      statusText.textContent = "Нічия!";
+      gameActive = false;
+      return;
+    }
+
+    computerMove();
+  }
+
+  function computerMove() {
+    let emptyCells = board
+      .map((val, index) => val === "" ? index : null)
+      .filter(val => val !== null);
+
+    let randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+    board[randomIndex] = computer;
+
+    createBoard();
+
+    if (checkWin(computer)) {
+      statusText.textContent = "Комп'ютер виграв!";
+      gameActive = false;
+      return;
+    }
+
+    if (board.every(cell => cell !== "")) {
+      statusText.textContent = "Нічия!";
+      gameActive = false;
+    }
+  }
+
+  function checkWin(current) {
+    const winCombos = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    return winCombos.some(combo => 
+      combo.every(index => board[index] === current)
+    );
+  }
+
+  function restart() {
+    board = ["", "", "", "", "", "", "", "", ""];
+    gameActive = true;
+    statusText.textContent = "";
+    createBoard();
+  }
+
+  createBoard();
+</script>
+
+</body>
+</html>
